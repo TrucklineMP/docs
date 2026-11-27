@@ -1,7 +1,7 @@
 ---
 title: VTC Events
 description: Create convoys and events, manage RSVPs, slots, attendance, embeddable widgets, and the global events calendar on TrucklineMP.
-version: 1.4.0
+version: 1.5.0
 lastUpdated: 2026-09-30
 ---
 
@@ -11,7 +11,7 @@ TrucklineMP events let VTCs schedule convoys, manage RSVPs, assign slots, and tr
 
 | Location | URL | Who sees it |
 |----------|-----|-------------|
-| **Global calendar** | [trucklinemp.com/events](https://trucklinemp.com/events) | Signed-in users (public events are visible on each VTC profile to visitors) |
+| **Global calendar** | [trucklinemp.com/events](https://trucklinemp.com/events) | Everyone, signed in or not (public events are also visible on each VTC profile) |
 | **VTC profile** | `/vtc/@handle` events section | Visitors on your profile |
 | **VTC manage** | `/vtc/@handle/manage/events` | Staff with event permissions |
 
@@ -101,9 +101,17 @@ Cancelled events remain visible with a cancelled status where configured.
 
 ## Global events page
 
-[trucklinemp.com/events](https://trucklinemp.com/events) lists upcoming events across the platform for signed-in users. Visitors who are not signed in are redirected to the login page; they can still see a company's upcoming events on its public profile or via the live event embed.
+[trucklinemp.com/events](https://trucklinemp.com/events) lists upcoming events across the platform. Anyone can open it, signed in or not. Public events also appear on each company's profile and in the live event embed.
 
 Authenticated users can also create events from the global flow when permitted.
+
+---
+
+## Event recaps
+
+After an event, organisers can publish a **recap**. A recap is opt-in and shows event totals, such as how many people signed up and attended, rather than a list of attendees. You can share a recap as a PNG card.
+
+Event pages show an **Edit** button for people who are allowed to edit that event.
 
 ---
 

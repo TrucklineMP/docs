@@ -54,7 +54,6 @@ Modules: `web-docs/`, `web-api/`, `game-docs/`, `game-sdk/`, plus the homepage `
 |---|---|---|
 | *(root)* | `en` | English |
 | `ru` | `ru` | Русский |
-| `pl` | `pl` | Polski |
 | `de` | `de` | Deutsch |
 | `fr` | `fr` | Français |
 | `ta` | `ta` | தமிழ் |

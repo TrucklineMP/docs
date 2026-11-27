@@ -2,7 +2,7 @@
 
 Official documentation for TrucklineMP, the multiplayer platform for the trucking community.
 
-This site contains guides, rules, features overview, and FAQs for players. Documentation is available in multiple languages including English, Polish, German, French, Russian and Portuguese (Portugal and Brazil).
+This site contains guides, rules, features overview, and FAQs for players. Documentation is available in English, German, French, Russian, Tamil, Turkish, and Portuguese (Portugal and Brazil).
 
 ## Contributing
 
@@ -15,12 +15,13 @@ Join the contributors Discord server: [https://discord.gg/jsuGrx4Rbv](https://di
 ## Languages
 
 - [English](https://docs.trucklinemp.com)
-- [Polish](https://docs.trucklinemp.com/pl)
+- [Tamil](https://docs.trucklinemp.com/ta)
 - [German](https://docs.trucklinemp.com/de)
 - [French](https://docs.trucklinemp.com/fr)
 - [Russian](https://docs.trucklinemp.com/ru)
 - [Portuguese (Portugal)](https://docs.trucklinemp.com/pt)
 - [Portuguese (Brazil)](https://docs.trucklinemp.com/pt-br)
+- [Turkish](https://docs.trucklinemp.com/tr)
 
 ## License
 

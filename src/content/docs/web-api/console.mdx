@@ -1,7 +1,7 @@
 ---
 title: Developer Console
 description: "Tour the TrucklineMP Developer Console: projects, keys, analytics, audit logs, quotas, and resources."
-version: 1.2.0
+version: 1.3.0
 lastUpdated: 2026-07-08
 ---
 
@@ -64,6 +64,7 @@ Create a project before generating keys or OAuth credentials.
 
 - Prefix: `tlmp_api_` (older keys may still use the legacy `tl_` prefix)
 - Maximum **10 active keys** per project
+- **VTC-owned keys**: a VTC owner can create keys owned by their VTC. These keys act for the VTC, and only the VTC owner can create them.
 - Secret shown **once** at creation
 - Read-only access to public REST data plus higher rate limits
 - Revoke compromised keys immediately from the console

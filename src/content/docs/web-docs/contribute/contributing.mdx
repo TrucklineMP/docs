@@ -1,7 +1,7 @@
 ---
 title: Contributing Translations
 description: Full guide for contributing translations to the TrucklineMP documentation - file structure, quality standards, and submission process.
-version: 1.4.0
+version: 1.5.0
 lastUpdated: 2026-09-30
 ---
 
@@ -46,7 +46,6 @@ When you translate or update a translation, **copy the `version` from the curren
 | `de` | Deutsch (German) | Community translations accepted |
 | `ta` | தமிழ் (Tamil) | Community translations accepted |
 | `tr` | Türkçe (Turkish) | Community translations accepted |
-| `pl` | Polski (Polish) | Community translations accepted |
 | `fr` | Français (French) | Community translations accepted |
 
 Check the [Translation Status](/web-docs/contribute/translation-status/) page for the current state of each locale. You are not limited to the languages above - you can translate the documentation into **any language** you are fluent in. If your language isn't listed, follow the "Adding a New Language" section below and contact the team so we can add the locale.
@@ -69,11 +68,11 @@ src/content/docs/
 │   │   ├── verified.mdx          # English guide
 │   │   └── ...
 │   └── ...
-└── pl/                           # Polish locale folder
-    ├── index.mdx                 # Polish homepage
+└── de/                           # German locale folder
+    ├── index.mdx                 # German homepage
     └── web-docs/
         ├── vtc-programs/
-        │   ├── verified.mdx      # Polish translation
+        │   ├── verified.mdx      # German translation
         │   └── ...
         └── ...
 ```
@@ -85,7 +84,7 @@ src/content/docs/
 - German: `https://docs.trucklinemp.com/de/web-docs/vtc-programs/verified/`
 - Tamil: `https://docs.trucklinemp.com/ta/web-docs/vtc-programs/verified/`
 - Turkish: `https://docs.trucklinemp.com/tr/web-docs/vtc-programs/verified/`
-- Polish: `https://docs.trucklinemp.com/pl/web-docs/vtc-programs/verified/`
+- German: `https://docs.trucklinemp.com/de/web-docs/vtc-programs/verified/`
 - French: `https://docs.trucklinemp.com/fr/web-docs/vtc-programs/verified/`
 
 The language selector in the top-right corner lets users switch between available languages.
@@ -111,7 +110,7 @@ export const sidebarTopics = [
   {
     label: {
       en: 'Web Docs',
-      pl: 'Dokumentacja Web',
+      de: 'Webdokumentation',
     },
     link: 'web-docs/vtc/creating',
     items: [
@@ -122,7 +121,7 @@ export const sidebarTopics = [
             slug: 'web-docs/vtc-programs/verified',
             label: 'Verified VTC Program',
             translations: {
-              pl: 'Zweryfikowany Program VTC',
+              de: 'Verifiziertes VTC-Programm',
             },
           },
         ],
@@ -181,7 +180,7 @@ Check the current translation status and pick a guide that hasn't been translate
 ### Step 4: Create the Translated File
 
 1. Find the English source file (e.g., `src/content/docs/web-docs/vtc-programs/verified.mdx`)
-2. Create the matching file in the target locale folder (e.g., `src/content/docs/pl/web-docs/vtc-programs/verified.mdx`)
+2. Create the matching file in the target locale folder (e.g., `src/content/docs/de/web-docs/vtc-programs/verified.mdx`)
 3. Copy the frontmatter and translate the content
 
 ### Step 5: Preserve Frontmatter Structure
@@ -195,12 +194,12 @@ description: Complete guide to the Truckline Verified VTC Program - how to apply
 ---
 ```
 
-Polish example:
+German example:
 
 ```mdx
 ---
-title: Zasady Programu Zweryfikowanych VTC
-description: Pełny przewodnik po Programie Zweryfikowanych VTC Truckline - jak aplikować, wymagania i zasady utrzymania statusu zweryfikowanego.
+title: Regeln des Verifizierten VTC-Programms
+description: Vollständiger Leitfaden zum Verifizierten VTC-Programm von Truckline – Bewerbung, Anforderungen und Regeln zum Erhalt des Status.
 ---
 ```
 
@@ -213,14 +212,14 @@ Open `src/lib/sidebar.mjs` and add translations for the guides you've translated
   slug: 'web-docs/vtc-programs/verified',
   label: 'Verified VTC Program',
   translations: {
-    pl: 'Zweryfikowany Program VTC',
+    de: 'Verifiziertes VTC-Programm',
   },
 },
 ```
 
 ### Step 7: Preview Your Work
 
-Open the preview deployment link from your pull request and navigate to the translated page, for example `/pl/web-docs/vtc-programs/verified/`.
+Open the preview deployment link from your pull request and navigate to the translated page, for example `/de/web-docs/vtc-programs/verified/`.
 
 Check that:
 - All content is translated
@@ -233,7 +232,7 @@ Check that:
 
 1. Commit your changes with a clear message:
    ```
-   docs(pl): translate verified VTC program guide
+   docs(de): translate verified VTC program guide
    ```
 2. Push to your fork
 3. Open a pull request to the `main` branch of the original repository
@@ -257,16 +256,16 @@ Check that:
 
 Use consistent translations for key TrucklineMP terms. When in doubt, keep the English term in parentheses on first use:
 
-| English | Polish Suggestion |
+| English | German Suggestion |
 |---------|-------------------|
-| Virtual Trucking Company (VTC) | Wirtualna Firma Transportowa (VTC) |
-| Verified | Zweryfikowany |
-| Partnered | Partnerski |
-| Member | Członek |
-| Role | Rola |
-| Recruitment | Rekrutacja |
+| Virtual Trucking Company (VTC) | Virtuelles Speditionsunternehmen (VTC) |
+| Verified | Verifiziert |
+| Partnered | Partnerschaft |
+| Member | Mitglied |
+| Role | Rolle |
+| Recruitment | Rekrutierung |
 | Profile | Profil |
-| Two-Factor Authentication | Uwierzytelnianie Dwuskładnikowe |
+| Two-Factor Authentication | Zwei-Faktor-Authentifizierung |
 
 ### Code and URLs
 Do **not** translate:
@@ -279,7 +278,7 @@ Do **not** translate:
 
 ### Links
 - Internal links should point to the translated version when available
-- Example: `/web-docs/vtc-programs/verified/` → `/pl/web-docs/vtc-programs/verified/`
+- Example: `/web-docs/vtc-programs/verified/` → `/de/web-docs/vtc-programs/verified/`
 - External links should remain unchanged
 
 ### Images
@@ -344,7 +343,7 @@ New locales are added in `src/lib/locales.mjs`. This one entry registers the lan
 ```js
 export const translationLocales = {
   ru: { label: 'Русский', lang: 'ru', englishName: 'Russian' },
-  pl: { label: 'Polski', lang: 'pl', englishName: 'Polish' },
+  de: { label: 'Deutsch', lang: 'de', englishName: 'German' },
   // ...
   pt: { label: 'Português', lang: 'pt', englishName: 'Portuguese' },
 };
@@ -357,15 +356,15 @@ Make sure to use the correct [BCP 47 language tag](https://en.wikipedia.org/wiki
 ## Common Mistakes
 
 ### Translating URLs
-No `/pl/przewodniki/zweryfikowany-program-vtc/`  
-Yes `/pl/web-docs/vtc-programs/verified/`
+No `/de/leitfaden/verifiziertes-vtc-programm/`  
+Yes `/de/web-docs/vtc-programs/verified/`
 
 ### Forgetting Frontmatter
 No Missing `title` or `description`  
 Yes Complete frontmatter in the target language
 
 ### Inconsistent Terminology
-No Using "weryfikacja" in one place and "zweryfikowanie" in another  
+No Using "Verifizierung" in one place and "Verifikation" in another  
 Yes Consistent term throughout
 
 ### Breaking Markdown

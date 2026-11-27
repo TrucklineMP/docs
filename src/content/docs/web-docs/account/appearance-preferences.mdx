@@ -1,8 +1,8 @@
 ---
 title: Appearance & Preferences
-description: Customize the look and feel of TrucklineMP with themes, onboarding settings, authorized apps, and forum preferences.
-version: 1.3.0
-lastUpdated: 2026-07-20
+description: Customize the look and feel of TrucklineMP with themes, authorized apps, data export, and forum preferences.
+version: 2.0.0
+lastUpdated: 2026-11-27
 ---
 
 Customize how TrucklineMP looks and manage your account preferences.
@@ -46,17 +46,6 @@ Choose how TrucklineMP looks. Your theme preference is saved automatically.
 3. Click on a theme to apply it
 4. The change is instant and saved automatically
 5. A small indicator dot appears on the active theme
-
----
-
-## Onboarding Tour
-
-If you want to replay the platform walkthrough or guide, you can reset and restart the guided tour at any time.
-
-### Restarting the Tour
-1. Scroll down to the **Onboarding** section of the Appearance settings tab.
-2. Click the **Restart guided tour** button.
-3. This resets your tour status and immediately restarts the interactive onboarding sequence led by John Driver.
 
 ---
 
@@ -114,25 +103,37 @@ Request a copy of your data stored by TrucklineMP.
 2. Or navigate to `trucklinemp.com/user/me/settings?tab=export`
 
 ### What's Included
-Your export includes:
-- Profile information (name, handle, picture, social links)
-- VTC membership history
-- Activity logs
-- Configuration data
-- Forum posts and threads
-- Event participation records
+Choose which sections to include. Sections are:
+- **Profile, roles and privacy settings**
+- **Connected accounts**
+- **Sign-ins and security**
+- **VTC memberships, applications and ads**
+- **Event sign-ups and attendance**
+- **Staff applications and interviews**
+- **Support tickets**
+- **Moderation history and appeals**
+- **Poll participation**
+- **Supporter perks**
+- **Developer apps and API keys**
+- **Forum posts, comments and configs** (the community section)
+- **Notifications**
+- **Accepted terms and signed agreements**
+- **Staff procedures and activity** (staff only)
+- **Game stats, jobs and sessions**
+
+You can also choose how much game session history to include: the last 500 sessions, or all sessions (up to 5,000).
+
+Passwords, authentication secrets, staff-only notes and other people's personal data are never included.
 
 ### How to Request
-1. Click **Request Export**
-2. Your export is queued for processing
-3. You'll receive an email when it's ready
-4. Download the data file from the link in the email
-5. The download link expires after a limited time
+1. Choose the sections you want. At least one must be selected.
+2. Choose a **format** (see below)
+3. Click **Export my data**
+4. The download starts automatically when the export is ready
 
-### Data Format
-- Exports are provided in JSON format
-- All data is machine-readable
-- You can import it into other tools or keep it for your records
+### Formats
+- **JSON**: one file with everything. Best for moving your data to another service.
+- **CSV (ZIP)**: one table per data type, with a README. Opens in any spreadsheet app.
 
 ---
 
@@ -145,9 +146,7 @@ Configure your forum preferences.
 2. Or navigate to `trucklinemp.com/user/me/settings?tab=forum`
 
 ### Available Settings
-- **Notification preferences** - Control how you receive forum notifications
-- **Display options** - Customize how forum content is displayed
-- **Signature settings** - Set a signature for your forum posts
+- **Hide activity** - When on, other people can't see your forum activity on your public profile. Your posts stay on the forum.
 
 ---
 

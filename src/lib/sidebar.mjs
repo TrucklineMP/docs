@@ -37,7 +37,6 @@ export const sidebarTopics = [
             translations: {
               "pt-PT": "Programa de VTC Verificada",
               "pt-BR": "Programa de VTCs Verificadas",
-              pl: "Zweryfikowany Program VTC",
               ru: "Программа верификации VTC",
               de: "Verifizierungsprogramm für VTCs",
               fr: "Programme des VTC Vérifiées",
@@ -49,7 +48,6 @@ export const sidebarTopics = [
             translations: {
               "pt-PT": "Cargo Discord de VTC Verificada",
               "pt-BR": "Cargo do Discord para VTCs Verificadas",
-              pl: "Rola Discord Zweryfikowanego VTC",
               ru: "Роль Discord верифицированного VTC",
               de: "Verifizierte VTC-Discord-Rolle",
               fr: "Rôle Discord VTC Vérifiée",
@@ -61,7 +59,6 @@ export const sidebarTopics = [
             translations: {
               "pt-PT": "Programa de VTC Parceira",
               "pt-BR": "Programa de VTCs Parceiras",
-              pl: "Partnerski Program VTC",
               ru: "Партнёрская программа VTC",
               de: "Partner-VTC-Programm",
               fr: "Programme des VTC Partenaires",
@@ -73,7 +70,6 @@ export const sidebarTopics = [
             translations: {
               "pt-PT": "Diretrizes de Pintura VTC",
               "pt-BR": "Diretrizes de Pintura para VTCs",
-              pl: "Wytyczne Malowania VTC",
               ru: "Правила оформления окрасок VTC",
               de: "VTC-Lackierungsrichtlinien",
               fr: "Directives de livrée VTC",
@@ -117,7 +113,6 @@ export const sidebarTopics = [
             translations: {
               "pt-PT": "Definições Gerais",
               "pt-BR": "Configurações Gerais",
-              pl: "Ustawienia Ogólne",
               ru: "Общие настройки",
               de: "Allgemeine VTC-Einstellungen",
               fr: "Paramètres généraux",
@@ -149,7 +144,6 @@ export const sidebarTopics = [
             translations: {
               "pt-PT": "Cargos e Permissões",
               "pt-BR": "Cargos e Permissões",
-              pl: "Role i Uprawnienia",
               ru: "Роли и права доступа",
               fr: "Rôles et permissions",
             },
@@ -160,7 +154,6 @@ export const sidebarTopics = [
             translations: {
               "pt-PT": "Gestão de Membros",
               "pt-BR": "Gerenciamento de Membros",
-              pl: "Zarządzanie Członkami",
               ru: "Управление участниками",
               fr: "Gestion des membres",
             },
@@ -171,7 +164,6 @@ export const sidebarTopics = [
             translations: {
               "pt-PT": "Recrutamento",
               "pt-BR": "Recrutamento",
-              pl: "Rekrutacja",
               ru: "Набор участников",
               fr: "Recrutement",
             },
@@ -222,7 +214,6 @@ export const sidebarTopics = [
             translations: {
               "pt-PT": "Anúncios",
               "pt-BR": "Anúncios",
-              pl: "Ogłoszenia",
               ru: "Уведомления",
               fr: "Annonces",
             },
@@ -233,7 +224,6 @@ export const sidebarTopics = [
             translations: {
               "pt-PT": "Verificação Discord",
               "pt-BR": "Verificação do Discord",
-              pl: "Weryfikacja Discord",
               ru: "Верификация Discord",
               de: "VTC-Discord-Server-Verifizierung",
               fr: "Vérification Discord",
@@ -245,7 +235,6 @@ export const sidebarTopics = [
             translations: {
               "pt-PT": "Visibilidade",
               "pt-BR": "Visibilidade",
-              pl: "Widoczność",
               ru: "Видимость",
               fr: "Visibilité",
             },
@@ -317,7 +306,6 @@ export const sidebarTopics = [
         translations: {
           "pt-PT": "Bot Discord",
           "pt-BR": "Bot do Discord",
-          pl: "Bot Discord",
           ru: "Бот Discord",
           fr: "Bot Discord",
         },
@@ -339,7 +327,6 @@ export const sidebarTopics = [
             translations: {
               "pt-PT": "Cargos Ligados",
               "pt-BR": "Linked Roles",
-              pl: "Połączone Role",
               ru: "Привязанные Роли",
               fr: "Rôles liés",
             },
@@ -382,7 +369,6 @@ export const sidebarTopics = [
             translations: {
               "pt-PT": "Definições de Perfil",
               "pt-BR": "Configurações de Perfil",
-              pl: "Ustawienia Profilu",
               ru: "Настройки профиля",
               de: "Profileinstellungen",
               fr: "Paramètres du profil",
@@ -414,7 +400,6 @@ export const sidebarTopics = [
             translations: {
               "pt-PT": "Segurança da Conta",
               "pt-BR": "Segurança da Conta",
-              pl: "Bezpieczeństwo Konta",
               ru: "Безопасность аккаунта",
               de: "Kontosicherheit",
               fr: "Sécurité du compte",
@@ -426,7 +411,6 @@ export const sidebarTopics = [
             translations: {
               "pt-PT": "Ligações",
               "pt-BR": "Conexões",
-              pl: "Połączenia",
               ru: "Подключённые аккаунты",
               fr: "Connexions",
             },
@@ -457,19 +441,8 @@ export const sidebarTopics = [
             translations: {
               "pt-PT": "Aparência e Preferências",
               "pt-BR": "Aparência e Preferências",
-              pl: "Wygląd i Preferencje",
               ru: "Внешний вид и предпочтения",
               fr: "Apparence et préférences",
-            },
-          },
-          {
-            slug: "web-docs/account/onboarding",
-            label: "Onboarding Tour",
-            translations: {
-              "pt-PT": "Tour de Boas-vindas",
-              "pt-BR": "Tour de Boas-vindas",
-              ru: "Ознакомительный тур",
-              fr: "Visite guidée",
             },
           },
           {
@@ -528,7 +501,6 @@ export const sidebarTopics = [
             translations: {
               "pt-PT": "Eliminação de Conta",
               "pt-BR": "Exclusão da Conta",
-              pl: "Usunięcie Konta",
               ru: "Удаление аккаунта",
               fr: "Suppression du compte",
             },
@@ -603,7 +575,6 @@ export const sidebarTopics = [
             translations: {
               "pt-PT": "Contribuidores",
               "pt-BR": "Colaboradores",
-              pl: "Współtwórcy",
               ru: "Участники",
               fr: "Contributeurs",
             },
@@ -614,7 +585,6 @@ export const sidebarTopics = [
             translations: {
               "pt-PT": "Traduzir a Documentação",
               "pt-BR": "Traduzir a Documentação",
-              pl: "Tłumacz Dokumentację",
               ru: "Перевод документации",
               fr: "Traduire la documentation",
             },

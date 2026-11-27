@@ -9,7 +9,6 @@
 /** @type {Record<string, { label: string; lang: string; englishName: string }>} */
 export const translationLocales = {
 	ru: { label: 'Русский', lang: 'ru', englishName: 'Russian' },
-	pl: { label: 'Polski', lang: 'pl', englishName: 'Polish' },
 	de: { label: 'Deutsch', lang: 'de', englishName: 'German' },
 	fr: { label: 'Français', lang: 'fr', englishName: 'French' },
 	ta: { label: 'தமிழ்', lang: 'ta', englishName: 'Tamil' },

@@ -1,8 +1,8 @@
 ---
 title: Webhooks
-description: Subscribe to TrucklineMP platform events, verify HMAC signatures, and handle automatic retries.
-version: 1.2.0
-lastUpdated: 2026-07-08
+description: Subscribe to TrucklineMP platform events, verify signed deliveries with the timestamped V2 signature, and handle retries.
+version: 1.3.0
+lastUpdated: 2026-11-27
 ---
 
 Webhooks push event notifications to your HTTP endpoint when something changes on TrucklineMP. Configure them in the [Developer Console](https://trucklinemp.com/developer/webhooks).
@@ -18,6 +18,10 @@ Webhooks complement the Public API. Use the API to poll or fetch data on demand.
 
 Each webhook belongs to your developer account. You can create multiple endpoints for different environments (staging, production).
 
+### Payload format
+
+By default a webhook receives the standard JSON envelope. A webhook can also use **Discord** format, which sends a Discord-compatible message body. Use it only when the URL is a Discord webhook.
+
 ## Delivery format
 
 TrucklineMP sends an HTTP `POST` with a JSON body:
@@ -25,12 +29,12 @@ TrucklineMP sends an HTTP `POST` with a JSON body:
 ```json
 {
   "event": "vtc.member_joined",
-  "event_id": "550e8400-e29b-41d4-a716-446655440000",
-  "timestamp": "2026-06-30T12:00:00.000Z",
+  "event_id": "vtc.member_joined:usr_8f2c:app:1042",
+  "timestamp": "2026-10-07T12:00:00.000Z",
   "data": {
     "vtcId": 42,
-    "userId": "user_abc",
-    "role": "Driver"
+    "userId": "usr_8f2c",
+    "role": "member"
   }
 }
 ```
@@ -40,100 +44,164 @@ TrucklineMP sends an HTTP `POST` with a JSON body:
 | Header | Description |
 |--------|-------------|
 | `Content-Type` | `application/json` |
-| `X-TrucklineMP-Signature` | HMAC-SHA256 signature (`sha256=<hex>`) |
+| `X-TrucklineMP-Signature-V2` | **Use this one.** HMAC-SHA256 over the timestamp and the body (`sha256=<hex>`) |
+| `X-TrucklineMP-Timestamp` | Unix time in seconds when the delivery was signed. Part of the V2 signature |
+| `X-TrucklineMP-Signature` | Legacy HMAC-SHA256 over the body only. Still sent for older integrations, but it cannot detect replayed requests |
 | `X-TrucklineMP-Event` | Event type (for example `vtc.member_joined`) |
-| `X-TrucklineMP-Delivery` | Unique delivery ID (matches `event_id`) |
+| `X-TrucklineMP-Delivery` | Unique delivery ID |
 
 You can also attach custom headers in the webhook settings. Sensitive header names (`Authorization`, `Cookie`, and similar) are stripped from delivery logs.
 
 ## Verify signatures
 
-Compute the expected signature over the **raw request body** using your webhook secret:
+Verify the **V2** signature. Do it over the **raw request body**, exactly as received, before you parse the JSON.
 
-```
-expected = "sha256=" + HMAC_SHA256(secret, raw_body)
-```
+1. Read `X-TrucklineMP-Timestamp`. Reject the request if it is not a number, or if it is more than **5 minutes** away from your server's clock. This blocks replayed deliveries.
+2. Build the signed string `<timestamp>.<raw body>`.
+3. Compute `expected = "sha256=" + HMAC_SHA256(secret, signed string)`.
+4. Compare `expected` with `X-TrucklineMP-Signature-V2` using a constant-time comparison. Reject the request if they differ.
 
-Compare `expected` to the `X-TrucklineMP-Signature` header using a constant-time comparison. Reject requests with invalid signatures before processing the payload.
-
-Example (Node.js):
+Node.js example:
 
 ```javascript
 import { createHmac, timingSafeEqual } from "crypto";
 
-function verifySignature(rawBody, signatureHeader, secret) {
-  const expected = "sha256=" + createHmac("sha256", secret).update(rawBody).digest("hex");
-  if (!signatureHeader || signatureHeader.length !== expected.length) return false;
-  return timingSafeEqual(Buffer.from(signatureHeader), Buffer.from(expected));
+function verifyTrucklineWebhook(rawBody, headers, secret) {
+  const timestamp = headers["x-trucklinemp-timestamp"] ?? "";
+  const signature = headers["x-trucklinemp-signature-v2"] ?? "";
+  if (!/^\d+$/.test(timestamp)) return false;
+  if (Math.abs(Date.now() / 1000 - Number(timestamp)) > 300) return false;
+  const expected = "sha256=" + createHmac("sha256", secret)
+    .update(`${timestamp}.${rawBody}`)
+    .digest("hex");
+  return signature.length === expected.length &&
+    timingSafeEqual(Buffer.from(signature), Buffer.from(expected));
 }
+```
+
+Python example:
+
+```python
+import hashlib
+import hmac
+import time
+
+def verify_truckline_webhook(raw_body: bytes, headers, secret: str) -> bool:
+    timestamp = headers.get("X-TrucklineMP-Timestamp", "")
+    signature = headers.get("X-TrucklineMP-Signature-V2", "")
+    if not timestamp.isdigit() or abs(time.time() - int(timestamp)) > 300:
+        return False
+    expected = "sha256=" + hmac.new(
+        secret.encode(), timestamp.encode() + b"." + raw_body, hashlib.sha256
+    ).hexdigest()
+    return hmac.compare_digest(signature, expected)
 ```
 
 ## Retries
 
-Failed deliveries are retried automatically. Default retry delays:
+A delivery succeeds only when your endpoint returns HTTP `2xx`. Anything else is a failure, and failed deliveries are retried automatically. Redirects (`3xx`) count as failures. Each attempt times out after 30 seconds by default.
 
-| Attempt | Delay after failure |
-|---------|---------------------|
+| Retry | Delay after the failed attempt |
+|-------|--------------------------------|
 | 1 | 30 seconds |
 | 2 | 2 minutes |
 | 3 | 10 minutes |
 
-A delivery succeeds when your endpoint returns HTTP `2xx`. Redirects (`3xx`) are treated as failures. Timeouts default to 30 seconds per attempt.
+After the last retry, the delivery is marked as failed.
 
-Delivery history and status are visible in the console. Use **Send Test** to trigger a `webhook.test` event against your endpoint.
+### Automatic disabling
+
+If **10 deliveries in a row** fail for the same webhook, TrucklineMP turns that webhook off automatically and records the reason. Nothing is sent to it while it is off. Fix your endpoint, then turn the webhook back on in the console. Test deliveries and replayed deliveries do not count toward this limit.
+
+Delivery history and status are visible in the console. Use **Send Test** to send a `webhook.test` event to your endpoint.
 
 ## Event catalog
 
-Subscribe only to events your integration needs.
+Subscribe only to events your integration needs. The list below is the full set of events a webhook can subscribe to.
+
+Exact payload fields vary by event. Treat `data` as the event-specific object and ignore unknown fields for forward compatibility.
+
 
 ### Users
 
 | Event | Description |
 |-------|-------------|
-| `user.updated` | A user's profile was updated |
-| `user.banned` | A user was banned |
-| `user.unbanned` | A user's ban was removed |
+| `user.updated` | A user's profile was updated. |
+| `user.banned` | A user was banned from the platform. |
+| `user.unbanned` | A user's ban was removed. |
 
 ### VTCs
 
 | Event | Description |
 |-------|-------------|
-| `vtc.created` | A new VTC was created |
-| `vtc.member_joined` | A user joined a VTC |
-| `vtc.member_left` | A user left a VTC |
-| `vtc.updated` | VTC details were updated |
+| `vtc.created` | You created a new VTC. |
+| `vtc.member_joined` | A user joined a VTC. |
+| `vtc.member_left` | A user left a VTC. |
+| `vtc.updated` | A VTC's details were updated. |
+| `vtc.application.submitted` | A new recruitment application was submitted. |
+| `vtc.application.accepted` | A recruitment application was accepted. |
+| `vtc.application.rejected` | A recruitment application was rejected. |
+| `vtc.member_role_changed` | A member's role assignment changed. |
+| `vtc.event_attendance_changed` | A VTC's attendance status for an event changed. |
+| `vtc.news_published` | A VTC published a news post. |
+| `vtc.news_deleted` | A VTC news post was deleted. |
+| `vtc.partnership.request_sent` | A partnership request was sent. |
+| `vtc.partnership.accepted` | A partnership request was accepted. |
+| `vtc.partnership.declined` | A partnership request was declined. |
+| `vtc.partnership.cancelled` | A partnership request was cancelled. |
+| `vtc.partnership.removed` | An active partnership was removed. |
+| `vtc.embed.token_created` | An embed widget token was created. |
+| `vtc.embed.token_revoked` | An embed widget token was revoked. |
+| `vtc.link.request_sent` | A sister-company link request was sent. |
+| `vtc.link.accepted` | A sister-company link was accepted. |
+| `vtc.link.declined` | A sister-company link request was declined. |
+| `vtc.link.cancelled` | A sister-company link request was cancelled. |
+| `vtc.link.removed` | An active sister-company link was removed. |
+
+### VTC ads
+
+| Event | Description |
+|-------|-------------|
+| `vtc_ad.approved` | Your VTC advertisement was approved and is now live. |
+| `vtc_ad.rejected` | Your VTC advertisement was rejected. |
+| `vtc_ad.suspended` | Your live VTC advertisement was suspended by moderation. |
+| `vtc_ad.reinstated` | Your suspended VTC advertisement was reinstated. |
+| `vtc_ad.expired` | Your VTC advertisement expired. |
+| `vtc_ad.reported` | Your live VTC advertisement received a viewer report. |
 
 ### Events
 
 | Event | Description |
 |-------|-------------|
-| `event.created` | A new event was published |
-| `event.updated` | An event was updated |
-| `event.cancelled` | An event was cancelled |
-| `event.rsvp` | A user RSVPed to an event |
+| `event.created` | A new event was published. |
+| `event.updated` | An event was updated. |
+| `event.cancelled` | An event was cancelled. |
+| `event.rsvp` | A user RSVPed to an event. |
+| `event.check_in` | A driver was marked as attending a VTC event, by live tracking or by an organizer. |
+| `event.depot_slot_requested` | A VTC requested a depot slot for an event. |
+| `event.depot_slot_decided` | A depot slot request was approved or rejected. |
+| `event.series.created` | A new recurring event series was created. |
 
 ### Moderation
 
 | Event | Description |
 |-------|-------------|
-| `ban.issued` | A ban was issued |
-| `ban.appealed` | A ban appeal was filed |
-| `ban.appeal_resolved` | A ban appeal was resolved |
+| `ban.issued` | A ban was issued to a user. |
+| `ban.appealed` | A ban appeal was filed. |
+| `ban.appeal_resolved` | A ban appeal was resolved. |
 
-### API (account-level)
+### API
 
 | Event | Description |
 |-------|-------------|
-| `api.rate_limit_hit` | One of your API tokens hit its rate limit |
-| `api.token_revoked` | An API token was revoked |
+| `api.rate_limit_hit` | Your API token hit its rate limit. |
+| `api.token_revoked` | An API token was revoked. |
 
 ### Test
 
 | Event | Description |
 |-------|-------------|
-| `webhook.test` | Manual test delivery from the console |
-
-Exact payload fields vary by event. Treat `data` as the event-specific object and ignore unknown fields for forward compatibility.
+| `webhook.test` | Manual test delivery from the console. It does not count toward automatic disabling. |
 
 ## Endpoint requirements
 
