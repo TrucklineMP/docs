@@ -1,8 +1,8 @@
 ---
 title: Помощь с переводом
 description: Полное руководство по участию в переводе документации TrucklineMP — структура файлов, стандарты качества и процесс отправки.
-version: 1.3.0
-lastUpdated: 2026-08-20
+version: 1.5.0
+lastUpdated: 2026-12-05
 ---
 
 Спасибо за ваш интерес к переводу документации TrucklineMP! Это руководство объясняет, как участвовать в переводе, каких стандартов мы придерживаемся и как отправить готовую работу.
@@ -42,7 +42,7 @@ lastUpdated: 2026-07-09
 | Локаль | Язык | Статус |
 |--------|------|--------|
 | `en` | English | Исходный язык, всегда заполнен |
-| `ru` | Русский | Переводы от сообщества, почти полностью готово |
+| `ru` | Русский (Russian) | Переводы от сообщества, почти полностью готово |
 | `de` | Deutsch (German) | Принимаются переводы от сообщества |
 | `ta` | தமிழ் (Tamil) | Принимаются переводы от сообщества |
 | `tr` | Türkçe (Turkish) | Принимаются переводы от сообщества |
@@ -58,7 +58,7 @@ lastUpdated: 2026-07-09
 
 ### Структура файлов
 
-Переводы хранятся в папках конкретных локалей внутри каталога `src/content/docs/`:
+Переводы хранятся в папках конкретных локалей внутри каталога `src/content/docs/`. Контент разделён на модули (`web-docs/`, `web-api/`, `game-docs/`, `game-sdk/`), и каждый из них переводится одинаково:
 
 ```
 src/content/docs/
@@ -68,11 +68,11 @@ src/content/docs/
 │   │   ├── verified.mdx          # Английское руководство
 │   │   └── ...
 │   └── ...
-└── pl/                           # Папка польской локали
-    ├── index.mdx                 # Польская главная страница
+└── de/                           # Папка немецкой локали
+    ├── index.mdx                 # Немецкая главная страница
     └── web-docs/
         ├── vtc-programs/
-        │   ├── verified.mdx      # Польский перевод
+        │   ├── verified.mdx      # Немецкий перевод
         │   └── ...
         └── ...
 ```
@@ -84,7 +84,7 @@ src/content/docs/
 - Немецкий: `https://docs.trucklinemp.com/de/web-docs/vtc-programs/verified/`
 - Тамильский: `https://docs.trucklinemp.com/ta/web-docs/vtc-programs/verified/`
 - Турецкий: `https://docs.trucklinemp.com/tr/web-docs/vtc-programs/verified/`
-- Польский: `https://docs.trucklinemp.com/pl/web-docs/vtc-programs/verified/`
+- Немецкий: `https://docs.trucklinemp.com/de/web-docs/vtc-programs/verified/`
 - Французский: `https://docs.trucklinemp.com/fr/web-docs/vtc-programs/verified/`
 
 Переключатель языков в правом верхнем углу позволяет пользователям переключаться между доступными языками.
@@ -103,12 +103,15 @@ src/content/docs/
 
 ### 3. Ярлыки бокового меню
 
-Названия пунктов бокового меню настраиваются для каждого модуля в файле `astro.config.mjs` (через `starlightSidebarTopics`) и поддерживают переводы:
+Названия пунктов бокового меню настраиваются для каждого модуля в файле `src/lib/sidebar.mjs` и поддерживают переводы:
 
 ```js
-starlightSidebarTopics([
+export const sidebarTopics = [
   {
-    label: 'Web Docs',
+    label: {
+      en: 'Web Docs',
+      de: 'Webdokumentation',
+    },
     link: 'web-docs/vtc/creating',
     items: [
       {
@@ -118,7 +121,7 @@ starlightSidebarTopics([
             slug: 'web-docs/vtc-programs/verified',
             label: 'Verified VTC Program',
             translations: {
-              pl: 'Zweryfikowany Program VTC',
+              de: 'Verifiziertes VTC-Programm',
             },
           },
         ],
@@ -126,10 +129,10 @@ starlightSidebarTopics([
     ],
   },
   // ... Web API, Game Docs, Game SDK
-])
+]
 ```
 
-При переводе добавьте название на вашем языке в объект `translations`.
+При переводе добавьте название на вашем языке в объект `translations` каждой группы и страницы. Исключение составляют разделы верхнего уровня (Web Docs, Web API, Game Docs, Game SDK): их поле `label` само является объектом с отдельной записью для каждого языка, и поле `translations` для них не работает. Проверка CI отклоняет неизвестные коды языков и использование `translations` в разделах верхнего уровня.
 
 ### 4. Элементы интерфейса
 
@@ -162,7 +165,7 @@ starlightSidebarTopics([
 
 ### Шаг 2: Настройте проект (Необязательно)
 
-Чтобы предварительно просматривать переводы, откройте pull request и используйте автоматическую превью-ссылку для вашей ветки. Ссылка появится на pull request после завершения сборки.
+Чтобы предварительно просматривать переводы, откройте pull request и используйте автоматическую превью-ссылку для вашей ветки. Ссылка появится в pull request после завершения сборки.
 
 ### Шаг 3: Выберите руководство для перевода
 
@@ -177,7 +180,7 @@ starlightSidebarTopics([
 ### Шаг 4: Создайте файл перевода
 
 1. Найдите исходный английский файл (например, `src/content/docs/web-docs/vtc-programs/verified.mdx`)
-2. Создайте аналогичный файл в папке целевой локали (например, `src/content/docs/pl/web-docs/vtc-programs/verified.mdx`)
+2. Создайте аналогичный файл в папке целевой локали (например, `src/content/docs/de/web-docs/vtc-programs/verified.mdx`)
 3. Скопируйте метаданные из шапки и переведите основной текст
 
 ### Шаг 5: Сохраняйте структуру метаданных
@@ -187,36 +190,36 @@ starlightSidebarTopics([
 ```mdx
 ---
 title: Verified VTC Program Rules
-description: Complete guide to the Truckline Verified VTC Program — how to apply, requirements, and rules for maintaining verified status.
+description: Complete guide to the Truckline Verified VTC Program - how to apply, requirements, and rules for maintaining verified status.
 ---
 ```
 
-Пример для польского языка:
+Пример для немецкого языка:
 
 ```mdx
 ---
-title: Zasady Programu Zweryfikowanych VTC
-description: Pełny przewodnik po Programie Zweryfikowanych VTC Truckline — jak aplikować, wymagania i zasady utrzymania statusu zweryfikowanego.
+title: Regeln des Verifizierten VTC-Programms
+description: Vollständiger Leitfaden zum Verifizierten VTC-Programm von Truckline – Bewerbung, Anforderungen und Regeln zum Erhalt des Status.
 ---
 ```
 
 ### Шаг 6: Переведите пункты бокового меню
 
-Откройте `astro.config.mjs` и добавьте переводы для тех руководств, над которыми вы работали:
+Откройте `src/lib/sidebar.mjs` и добавьте переводы для тех руководств, над которыми вы работали:
 
 ```js
 {
   slug: 'web-docs/vtc-programs/verified',
   label: 'Verified VTC Program',
   translations: {
-    pl: 'Zweryfikowany Program VTC',
+    de: 'Verifiziertes VTC-Programm',
   },
 },
 ```
 
 ### Шаг 7: Проверьте свою работу
 
-Откройте превью-ссылку из pull request и перейдите на переведённую страницу, например `/pl/web-docs/vtc-programs/verified/`.
+Откройте превью-ссылку из pull request и перейдите на переведённую страницу, например `/de/web-docs/vtc-programs/verified/`.
 
 Убедитесь, что:
 - Весь контент переведён
@@ -229,7 +232,7 @@ description: Pełny przewodnik po Programie Zweryfikowanych VTC Truckline — ja
 
 1. Закоммитьте изменения с понятным сообщением:
    ```
-   docs(pl): translate verified VTC program guide
+   docs(de): translate verified VTC program guide
    ```
 2. Отправьте коммит в свой форк
 3. Откройте Pull Request в ветку `main` оригинального репозитория
@@ -246,23 +249,23 @@ description: Pełny przewodnik po Programie Zweryfikowanych VTC Truckline — ja
 
 ### Тон
 - Соответствуйте оригинальной интонации (профессиональной, но дружелюбной)
-- Изучайте принципы инклюзивного языка
+- Используйте инклюзивный язык
 - Избегайте лишнего сленга, если он не используется в оригинале
 
 ### Терминология
 
 Используйте единообразные переводы для ключевых терминов TrucklineMP. Если сомневаетесь, укажите английский термин в скобках при первом упоминании:
 
-| Английский | Вариант для польского |
-|---|---|
-| Virtual Trucking Company (VTC) | Wirtualna Firma Transportowa (VTC) |
-| Verified | Zweryfikowany |
-| Partnered | Partnerski |
-| Member | Członek |
-| Role | Rola |
-| Recruitment | Rekrutacja |
+| Английский | Вариант для немецкого |
+|------------|-----------------------|
+| Virtual Trucking Company (VTC) | Virtuelles Speditionsunternehmen (VTC) |
+| Verified | Verifiziert |
+| Partnered | Partnerschaft |
+| Member | Mitglied |
+| Role | Rolle |
+| Recruitment | Rekrutierung |
 | Profile | Profil |
-| Two-Factor Authentication | Uwierzytelnianie Dwuskładnikowe |
+| Two-Factor Authentication | Zwei-Faktor-Authentifizierung |
 
 ### Код и URL-адреса
 **Строго запрещается** переводить:
@@ -275,7 +278,7 @@ description: Pełny przewodnik po Programie Zweryfikowanych VTC Truckline — ja
 
 ### Ссылки
 - Внутренние ссылки должны вести на переведённую версию страницы (если она существует)
-- Пример: `/web-docs/vtc-programs/verified/` → `/pl/web-docs/vtc-programs/verified/`
+- Пример: `/web-docs/vtc-programs/verified/` → `/de/web-docs/vtc-programs/verified/`
 - Внешние ссылки должны оставаться без изменений
 
 ### Изображения
@@ -294,8 +297,9 @@ description: Pełny przewodnik po Programie Zweryfikowanych VTC Truckline — ja
 - [ ] Весь основной текст переведён
 - [ ] Ссылки указывают на правильную локаль
 - [ ] Блоки кода и URL-адреса оставлены без изменений
-- [ ] Ярлыки бокового меню обновлены в `astro.config.mjs`
-- [ ] Страница корректно отображается на локальном сервере разработки
+- [ ] Ярлыки бокового меню обновлены в `src/lib/sidebar.mjs`
+- [ ] Ссылки на заголовки используют якорь переведённого заголовка (например, `#перед-тем-как-начать`, а не `#before-you-start`)
+- [ ] Страница корректно отображается в превью pull request
 - [ ] Нет сломанной разметки или ошибок Markdown
 - [ ] Терминология едина во всём тексте
 
@@ -319,7 +323,7 @@ description: Pełny przewodnik po Programie Zweryfikowanych VTC Truckline — ja
 ### Шаги
 
 1. **Свяжитесь с командой** в Discord, чтобы сообщить, что вы работаете над новым языком
-2. Мы добавим локаль в `astro.config.mjs`
+2. Мы добавим локаль в `src/lib/locales.mjs`
 3. Создайте папку локали внутри каталога `src/content/docs/` (например, `de/` для немецкого)
 4. Переведите основные руководства
 5. Отправьте Pull Request
@@ -334,39 +338,15 @@ description: Pełny przewodnik po Programie Zweryfikowanych VTC Truckline — ja
 
 ### Настройка локали
 
-Новые локали регистрируются в файле `astro.config.mjs`:
+Новые локали добавляются в файл `src/lib/locales.mjs`. Эта одна запись регистрирует язык в Starlight, системе валидации документации, баннере устаревшего перевода и на странице статуса переводов:
 
 ```js
-locales: {
-  root: {
-    label: 'English',
-    lang: 'en',
-  },
-  pl: {
-    label: 'Polski',
-    lang: 'pl',
-  },
-  de: {
-    label: 'Deutsch',
-    lang: 'de',
-  },
-  fr: {
-    label: 'Français',
-    lang: 'fr',
-  },
-  ru: {
-    label: 'Русский',
-    lang: 'ru',
-  },
-  ta: {
-    label: 'தமிழ்',
-    lang: 'ta',
-  },
-  tr: {
-    label: 'Türkçe',
-    lang: 'tr',
-  },
-},
+export const translationLocales = {
+  ru: { label: 'Русский', lang: 'ru', englishName: 'Russian' },
+  de: { label: 'Deutsch', lang: 'de', englishName: 'German' },
+  // ...
+  pt: { label: 'Português', lang: 'pt', englishName: 'Portuguese' },
+};
 ```
 
 Убедитесь, что используете правильный [языковой тег BCP 47](https://en.wikipedia.org/wiki/IETF_language_tag) для вашей локали.
@@ -376,20 +356,20 @@ locales: {
 ## Частые ошибки
 
 ### Перевод URL-адресов
-❌ `/pl/przewodniki/zweryfikowany-program-vtc/`  
-✅ `/pl/web-docs/vtc-programs/verified/`
+Нет `/de/leitfaden/verifiziertes-vtc-programm/`  
+Да `/de/web-docs/vtc-programs/verified/`
 
 ### Забытые метаданные
-❌ Отсутствие `title` или `description`  
-✅ Полностью заполненный frontmatter на целевом языке
+Нет Отсутствие `title` или `description`  
+Да Полностью заполненный frontmatter на целевом языке
 
 ### Непоследовательная терминология
-❌ Использование слова «weryfikacja» в одном месте и «zweryfikowanie» в другом  
-✅ Единый термин на протяжении всего руководства
+Нет Использование "Verifizierung" в одном месте и "Verifikation" в другом  
+Да Единый термин на протяжении всего руководства
 
 ### Поломка синтаксиса Markdown
-❌ Удаление символов `#` из заголовков или повреждение структуры таблиц  
-✅ Строгое сохранение всей разметки Markdown
+Нет Удаление символов `#` из заголовков или повреждение структуры таблиц  
+Да Строгое сохранение всей разметки Markdown
 
 ---
 
