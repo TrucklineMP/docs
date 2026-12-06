@@ -451,7 +451,7 @@ export const sidebarTopics = [
             translations: {
               "pt-PT": "Apoiante e Premium",
               "pt-BR": "Supporter e Premium",
-              ru: "Спонсор и Премиум",
+              ru: "Бонусы спонсоров и Patreon",
               fr: "Supporter et Premium",
             },
           },
@@ -471,7 +471,7 @@ export const sidebarTopics = [
             translations: {
               "pt-PT": "Tickets de Suporte",
               "pt-BR": "Tickets de Suporte",
-              ru: "Тикеты поддержки",
+              ru: "Поддержка",
               fr: "Tickets de support",
             },
           },
