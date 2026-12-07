@@ -1,35 +1,39 @@
 ---
 title: Webhooks
-description: 订阅 TrucklineMP 平台事件，验证 HMAC 签名并处理自动重试。
-version: 1.2.0
-lastUpdated: 2026-10-30
+description: 订阅 TrucklineMP 平台事件，通过带时间戳的 V2 签名验证通知，并处理重试。
+version: 1.3.0
+lastUpdated: 2026-12-07
 ---
-当 TrucklineMP 上发生任何变化时，Webhooks 会将事件通知推送到您的 HTTP 端点。您可以在 [开发者控制台](https://trucklinemp.com/developer/webhooks) 中配置 Webhooks。
+当 TrucklineMP 上发生状态变化时，Webhooks 会将事件通知推送到您的 HTTP 端点。您可以在 [开发者控制台](https://trucklinemp.com/developer/webhooks) 中配置 Webhooks。
 
-Webhooks 是对公共 API 的补充。您可以使用 API 按需轮询或获取数据，而当您的服务需要即时响应平台变化时，则应使用 Webhooks。
+Webhooks 是对公共 API 的补充。您可以使用 API 轮询或按需获取数据；当您的服务需要即时响应平台变化时，则应使用 Webhooks。
 
 ## 创建 Webhook
 
 1. 在开发者控制台中打开 **Webhooks**。
 2. 点击 **创建 Webhook**。
-3. 输入名称、HTTPS 端点 URL，并选择您想要订阅的事件。
-4. 在显示 **签名密钥** 时将其复制保存。您需要它来验证事件推送。
+3. 输入名称、HTTPS 端点 URL，并选择您希望订阅的事件。
+4. 在显示时复制 **签名密钥**。您需要它来验证通知。
 
 每个 Webhook 都归属于您的开发者账户。您可以为不同环境（如预发布环境、生产环境）创建多个端点。
 
-## 推送格式
+### 负载格式
 
-TrucklineMP 会发送一个包含 JSON 有效负载的 HTTP `POST` 请求：
+默认情况下，Webhook 会接收标准的 JSON 封装格式。Webhook 也可以使用 **Discord** 格式，该格式会发送与 Discord 兼容的消息体。仅当 URL 指向 Discord Webhook 时才使用此格式。
+
+## 通知格式
+
+TrucklineMP 会发送一个包含 JSON 负载的 HTTP `POST` 请求：
 
 ```json
 {
   "event": "vtc.member_joined",
-  "event_id": "550e8400-e29b-41d4-a716-446655440000",
-  "timestamp": "2026-06-30T12:00:00.000Z",
+  "event_id": "vtc.member_joined:usr_8f2c:app:1042",
+  "timestamp": "2026-10-07T12:00:00.000Z",
   "data": {
     "vtcId": 42,
-    "userId": "user_abc",
-    "role": "Driver"
+    "userId": "usr_8f2c",
+    "role": "member"
   }
 }
 ```
@@ -37,117 +41,180 @@ TrucklineMP 会发送一个包含 JSON 有效负载的 HTTP `POST` 请求：
 ### 请求标头
 
 | 标头 | 说明 |
-|------|------|
+|--------|-------------|
 | `Content-Type` | `application/json` |
-| `X-TrucklineMP-Signature` | HMAC-SHA256 签名（格式为 `sha256=<hex>`） |
+| `X-TrucklineMP-Signature-V2` | **请使用此标头。** 基于时间戳和负载的 HMAC-SHA256 签名（`sha256=<hex>`） |
+| `X-TrucklineMP-Timestamp` | 签名生成时的 Unix 时间戳（单位：秒）。该值是 V2 签名的一部分 |
+| `X-TrucklineMP-Signature` | 旧版 HMAC-SHA256 签名，仅基于负载计算。仍会发送给旧版集成，但无法检测重放请求 |
 | `X-TrucklineMP-Event` | 事件类型（例如 `vtc.member_joined`） |
-| `X-TrucklineMP-Delivery` | 唯一推送 ID（与 `event_id` 一致） |
+| `X-TrucklineMP-Delivery` | 唯一的通知 ID |
 
-您还可以在 Webhook 设置中附加自定义标头。敏感标头名称（如 `Authorization`、`Cookie` 及类似名称）会从推送日志中移除。
+您还可以在 Webhook 设置中附加自定义标头。敏感标头名称（如 `Authorization`、`Cookie` 及类似名称）会从通知日志中移除。
 
 ## 验证签名
 
-使用您的 Webhook 密钥对 **原始请求有效负载** 计算预期签名：
+请验证 **V2** 签名。在解析 JSON 之前，直接对 **原始请求负载** 进行验证。
 
-```
-expected = "sha256=" + HMAC_SHA256(secret, raw_body)
-```
+1. 读取 `X-TrucklineMP-Timestamp`。如果该值不是数字，或与服务器当前时间相差超过 **5 分钟**，则拒绝请求。这可以防止重放攻击。
+2. 构造签名字符串：`<timestamp>.<raw body>`。
+3. 计算 `expected = "sha256=" + HMAC_SHA256(secret, signed string)`。
+4. 使用恒定时间比较函数将 `expected` 与 `X-TrucklineMP-Signature-V2` 进行比较。如果两者不同，则拒绝请求。
 
-使用恒定时间比较函数将 `expected` 与 `X-TrucklineMP-Signature` 标头进行比较。在解析有效负载前，拒绝签名无效的请求。
-
-示例（Node.js）：
+Node.js 示例：
 
 ```javascript
 import { createHmac, timingSafeEqual } from "crypto";
 
-function verifySignature(rawBody, signatureHeader, secret) {
-  const expected = "sha256=" + createHmac("sha256", secret).update(rawBody).digest("hex");
-  if (!signatureHeader || signatureHeader.length !== expected.length) return false;
-  return timingSafeEqual(Buffer.from(signatureHeader), Buffer.from(expected));
+function verifyTrucklineWebhook(rawBody, headers, secret) {
+  const timestamp = headers["x-trucklinemp-timestamp"] ?? "";
+  const signature = headers["x-trucklinemp-signature-v2"] ?? "";
+  if (!/^\d+$/.test(timestamp)) return false;
+  if (Math.abs(Date.now() / 1000 - Number(timestamp)) > 300) return false;
+  const expected = "sha256=" + createHmac("sha256", secret)
+    .update(`${timestamp}.${rawBody}`)
+    .digest("hex");
+  return signature.length === expected.length &&
+    timingSafeEqual(Buffer.from(signature), Buffer.from(expected));
 }
+```
+
+Python 示例：
+
+```python
+import hashlib
+import hmac
+import time
+
+def verify_truckline_webhook(raw_body: bytes, headers, secret: str) -> bool:
+    timestamp = headers.get("X-TrucklineMP-Timestamp", "")
+    signature = headers.get("X-TrucklineMP-Signature-V2", "")
+    if not timestamp.isdigit() or abs(time.time() - int(timestamp)) > 300:
+        return False
+    expected = "sha256=" + hmac.new(
+        secret.encode(), timestamp.encode() + b"." + raw_body, hashlib.sha256
+    ).hexdigest()
+    return hmac.compare_digest(signature, expected)
 ```
 
 ## 重试
 
-失败的推送会自动重试。默认重试延迟如下：
+只有当您的端点返回 HTTP `2xx` 状态码时，通知才算成功。任何其他响应均视为失败，失败的通知会自动重试。重定向响应（`3xx`）也视为失败。默认情况下，每次尝试的超时时间为 30 秒。
 
-| 尝试次数 | 失败后延迟时间 |
-|----------|----------------|
+| 重试次数 | 失败后延迟时间 |
+|-------|--------------------------------|
 | 1 | 30 秒 |
 | 2 | 2 分钟 |
 | 3 | 10 分钟 |
 
-当您的端点返回 HTTP `2xx` 状态码时，推送即视为成功。重定向（`3xx`）会被视为失败。每次尝试的默认超时时间为 30 秒。
+最后一次重试后，该通知将被标记为失败。
 
-您可以在控制台中查看推送历史记录和状态。使用 **发送测试** 可向您的端点触发一个 `webhook.test` 事件。
+### 自动禁用
+
+如果同一个 Webhook 的 **连续 10 次通知均失败**，TrucklineMP 将自动禁用该 Webhook 并记录原因。在禁用期间，平台不会向其发送任何通知。修复端点问题后，可在控制台中重新启用该 Webhook。手动测试通知和重放通知不计入此限制。
+
+您可以在控制台中查看通知历史记录和状态。使用 **发送测试** 功能向您的端点发送 `webhook.test` 事件。
 
 ## 事件目录
 
-请仅订阅您的集成所需的事件。
+请仅订阅您的集成所需的事件。以下是 Webhook 可订阅的全部事件列表。
+
+不同事件的负载字段可能有所不同。请将 `data` 视为事件专用对象，并忽略未知字段以确保向前兼容。
 
 ### 用户
 
 | 事件 | 说明 |
-|------|------|
-| `user.updated` | 用户资料已更新 |
-| `user.banned` | 用户已被封禁 |
-| `user.unbanned` | 用户的封禁已被解除 |
+|-------|-------------|
+| `user.updated` | 用户资料已更新。 |
+| `user.banned` | 用户已被平台封禁。 |
+| `user.unbanned` | 用户的封禁已被解除。 |
 
 ### VTC
 
 | 事件 | 说明 |
-|------|------|
-| `vtc.created` | 已创建新的 VTC |
-| `vtc.member_joined` | 用户已加入 VTC |
-| `vtc.member_left` | 用户已离开 VTC |
-| `vtc.updated` | VTC 详细信息已更新 |
+|-------|-------------|
+| `vtc.created` | 您创建了一个新的 VTC。 |
+| `vtc.member_joined` | 用户已加入 VTC。 |
+| `vtc.member_left` | 用户已离开 VTC。 |
+| `vtc.updated` | VTC 的详细信息已更新。 |
+| `vtc.application.submitted` | 有新的招募申请提交。 |
+| `vtc.application.accepted` | 招募申请已被接受。 |
+| `vtc.application.rejected` | 招募申请已被拒绝。 |
+| `vtc.member_role_changed` | 成员的角色分配已更改。 |
+| `vtc.event_attendance_changed` | VTC 在某一活动中的出席状态已更改。 |
+| `vtc.news_published` | VTC 发布了新闻帖。 |
+| `vtc.news_deleted` | VTC 的新闻帖已被删除。 |
+| `vtc.partnership.request_sent` | 已发送合作请求。 |
+| `vtc.partnership.accepted` | 合作请求已被接受。 |
+| `vtc.partnership.declined` | 合作请求已被拒绝。 |
+| `vtc.partnership.cancelled` | 合作请求已被取消。 |
+| `vtc.partnership.removed` | 有效的合作关系已被移除。 |
+| `vtc.embed.token_created` | 已创建嵌入小工具令牌。 |
+| `vtc.embed.token_revoked` | 嵌入小工具令牌已被吊销。 |
+| `vtc.link.request_sent` | 已发送姊妹公司链接请求。 |
+| `vtc.link.accepted` | 姊妹公司链接请求已被接受。 |
+| `vtc.link.declined` | 姊妹公司链接请求已被拒绝。 |
+| `vtc.link.cancelled` | 姊妹公司链接请求已被取消。 |
+| `vtc.link.removed` | 有效的姊妹公司链接已被移除。 |
+
+### VTC 广告
+
+| 事件 | 说明 |
+|-------|-------------|
+| `vtc_ad.approved` | 您的 VTC 广告已获批准并上线。 |
+| `vtc_ad.rejected` | 您的 VTC 广告已被拒绝。 |
+| `vtc_ad.suspended` | 您的在线 VTC 广告被审核暂停。 |
+| `vtc_ad.reinstated` | 您的暂停 VTC 广告已恢复。 |
+| `vtc_ad.expired` | 您的 VTC 广告已到期。 |
+| `vtc_ad.reported` | 您的在线 VTC 广告收到用户举报。 |
 
 ### 活动
 
 | 事件 | 说明 |
-|------|------|
-| `event.created` | 已发布新活动 |
-| `event.updated` | 活动已更新 |
-| `event.cancelled` | 活动已取消 |
-| `event.rsvp` | 用户已对活动作出回应 |
+|-------|-------------|
+| `event.created` | 新活动已发布。 |
+| `event.updated` | 活动信息已更新。 |
+| `event.cancelled` | 活动已取消。 |
+| `event.rsvp` | 用户已对活动进行 RSVP。 |
+| `event.check_in` | 司机已被标记为出席 VTC 活动（通过实时追踪或组织者操作）。 |
+| `event.depot_slot_requested` | VTC 为某项活动申请了停靠点名额。 |
+| `event.depot_slot_decided` | 停靠点名额申请已获批或拒绝。 |
+| `event.series.created` | 新的周期性活动系列已创建。 |
 
-### 审核管理
-
-| 事件 | 说明 |
-|------|------|
-| `ban.issued` | 已执行封禁 |
-| `ban.appealed` | 已提交封禁申诉 |
-| `ban.appeal_resolved` | 封禁申诉已处理完毕 |
-
-### API（账户级别）
+### 审核
 
 | 事件 | 说明 |
-|------|------|
-| `api.rate_limit_hit` | 您的某个 API 令牌已达到速率限制 |
-| `api.token_revoked` | API 令牌已被吊销 |
+|-------|-------------|
+| `ban.issued` | 用户对某用户执行了封禁。 |
+| `ban.appealed` | 用户提交了封禁申诉。 |
+| `ban.appeal_resolved` | 封禁申诉已得到解决。 |
+
+### API
+
+| 事件 | 说明 |
+|-------|-------------|
+| `api.rate_limit_hit` | 您的 API 令牌已达到速率限制。 |
+| `api.token_revoked` | API 令牌已被吊销。 |
 
 ### 测试
 
 | 事件 | 说明 |
-|------|------|
-| `webhook.test` | 通过控制台手动发送的测试推送 |
-
-不同事件的有效负载字段可能有所不同。请将 `data` 视为事件特定的对象，并忽略未知字段以确保向前兼容。
+|-------|-------------|
+| `webhook.test` | 通过控制台手动发送的测试通知。不计入自动禁用的统计。 |
 
 ## 端点要求
 
 - 生产环境必须使用 **HTTPS**。
-- 应快速返回 `2xx` 状态码。繁重任务应移至后台队列处理。
-- 只有在确认已接收有效负载后才能返回 `2xx`。TrucklineMP 不会对已成功推送的事件进行重试。
-- 接收端不应执行重定向。重定向响应将导致推送失败。
+- 需快速返回 `2xx` 响应。请将耗时操作移至后台队列处理。
+- 仅在确认接受负载后返回 `2xx`。TrucklineMP 不会对成功通知进行重试。
+- 接收端不得执行重定向。重定向响应将导致通知失败。
 
 平台会阻止私有网络 URL 和不安全的目的地。
 
-## VTC 公告 Webhooks（独立功能）
+## VTC 公告 Webhook（独立功能）
 
-VTC 所有者可以通过其 VTC 管理面板配置 **Discord 公告 Webhooks**。当 VTC 发生事件（如成员加入、申请等）时，这些 Webhooks 会将格式化的嵌入消息发布到 Discord。
+VTC 所有者可以通过其 VTC 管理面板配置 **Discord 公告 Webhook**。当 VTC 发生成员加入、申请提交等事件时，这些 Webhook 会将格式化的嵌入消息发布到 Discord。
 
-开发者控制台中的 Webhooks 与此不同，它们是供您的集成代码使用的账户级别 HTTP 端点。有关 Discord 相关功能的详细信息，请参阅 [VTC 公告](/zh-cn/web-docs/vtc/announcements/)。
+开发者控制台的 Webhook 与此不同，它们是面向您集成代码的账户级 HTTP 端点。有关 Discord 相关功能的更多信息，请参阅 [VTC 公告](/zh-cn/web-docs/vtc/announcements/)。
 
 ## 相关指南
 
