@@ -1,73 +1,58 @@
 ---
 title: 论坛
-description: 使用 TrucklineMP 论坛，将其与您的账户关联，并配置论坛偏好设置。
-version: 1.2.0
-lastUpdated: 2026-10-30
+description: 使用主站上的 TrucklineMP 论坛，控制他人可见的活动信息，并举报帖子。
+version: 2.0.0
+lastUpdated: 2026-12-07
 ---
-TrucklineMP 论坛是一个独立的社区站点，用于讨论、指南和基于帖子的交流。它基于独立的代码库构建，并通过单点登录共享您的 TrucklineMP 账户。
+TrucklineMP 论坛是主站的一部分。讨论、指南、截图和车队交流都集中在这里。
 
-论坛目前正处于逐步上线阶段。在准备全面开放期间，主站导航栏会显示其为“即将推出”。
+论坛地址为 [trucklinemp.com/forum](https://trucklinemp.com/forum)。它使用您的常规 TrucklineMP 账户，因此无需单独注册或登录。
 
-## 论坛网址
-
-访问 [forum.trucklinemp.com](https://forum.trucklinemp.com)。
-
-使用您在主站上使用的相同账户登录。您的论坛身份将使用您的 TrucklineMP 个人资料名称、昵称和头像。
+:::note
+在论坛逐步上线期间，访问权限可能会受到限制。如果您看到“论坛尚未开放”，则表示您的账户目前还无法访问。请稍后重试。
+:::
 
 ---
 
-## 账户关联
+## 版块与主题
 
-当单点登录（SSO）启用时，无需额外注册。如果系统提示您进行关联：
-
-1. 首先登录 trucklinemp.com
-2. 返回论坛并选择 **使用 TrucklineMP 登录**（或类似选项）
-3. 批准会话
-
-当该模块处于激活状态时，您的论坛帖子将显示在您的[公开个人资料](/zh-cn/web-docs/account/public-profile/) 的 **论坛** 选项卡中。
+- 从论坛首页浏览各个版块。每个版块都有自己的话题和规则。
+- 部分版块仅限特定角色访问，因此您可能无法看到所有版块。
+- 使用论坛搜索功能，通过关键词查找主题。
 
 ---
 
-## 论坛设置
+## 您的论坛活动
 
-在主站上配置偏好设置：
+您的帖子和主题会显示在您的[公开个人资料](/zh-cn/web-docs/account/public-profile/)的“论坛”选项卡中，除非您隐藏了自己的活动（见下文）。
 
-1. 打开 **设置**
-2. 前往 **论坛** 选项卡（`/user/me/settings?tab=forum`）
+### 隐藏您的活动
 
-相关选项通常包括：
+1. 打开“设置”
+2. 前往“论坛”选项卡（`/user/me/settings?tab=forum`）
+3. 开启“隐藏活动”
 
-- 回复和提及的通知偏好
-- 帖子的显示方式偏好
-- 附加在您帖子上的签名文本
+开启后，其他用户将无法看到您的论坛活动。您的帖子仍会保留在论坛上。
 
-更广泛的主题设置位于 [外观与偏好](/zh-cn/web-docs/account/appearance-preferences/) 下。
-
----
-
-## 通知
-
-论坛通知可能会出现在以下位置：
-
-- 论坛自身的通知界面
-- 当内容跨平台发布时，您的 TrucklineMP [通知铃铛](/zh-cn/web-docs/account/notifications/) 中
-- 电子邮件（如果您在论坛上启用了邮件通知）
-
-如果您期待回复，请检查两个平台。
+更广泛的主题设置位于[外观与偏好](/zh-cn/web-docs/account/appearance-preferences/)下。
 
 ---
 
-## 内容管理
+## 管理
 
-论坛的内容管理遵循 TrucklineMP [规则](https://id.trucklinemp.com/legal/rules) 以及论坛的特定政策。严重违规行为可能会影响您在主平台上的状态，而不仅仅是论坛访问权限。
+论坛管理遵循 TrucklineMP 的[规则](https://id.trucklinemp.com/legal/rules)以及论坛专属规则。工作人员可以警告用户、限制发帖，或禁止用户访问论坛。
 
-请使用论坛的举报工具举报帖子。针对封禁的平台级申诉仍需通过 [支持](/zh-cn/web-docs/account/support-tickets/) 渠道进行。
+严重违规行为不仅会影响您的论坛访问权限，还可能影响您在平台上的状态。
+
+如需举报帖子，请使用该帖子上的举报选项。工作人员会在论坛管理队列中审核举报。
+
+影响整个平台账户的处罚（包括影响整个网站账户的处罚）可通过[封禁与申诉](/zh-cn/web-docs/account/bans-appeals/)进行申诉。
 
 ---
 
 ## 数据导出
 
-您在主站上的[数据导出](/zh-cn/web-docs/account/appearance-preferences/#数据导出)可以包含与您账户相关的论坛帖子和主题。
+当您选择“社区”部分时，论坛帖子和主题将包含在您的[数据导出](/zh-cn/web-docs/account/appearance-preferences/#数据导出)中。
 
 ---
 

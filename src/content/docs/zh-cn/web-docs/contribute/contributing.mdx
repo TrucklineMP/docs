@@ -1,8 +1,8 @@
 ---
 title: 贡献翻译
 description: 为 TrucklineMP 文档贡献翻译的完整指南——文件结构、质量标准及提交流程。
-version: 1.4.0
-lastUpdated: 2026-10-31
+version: 1.5.0
+lastUpdated: 2026-12-07
 ---
 
 感谢您对翻译 TrucklineMP 文档感兴趣！本指南将说明如何贡献翻译、我们期望达到哪些标准，以及如何提交您的工作。
@@ -46,7 +46,6 @@ lastUpdated: 2026-07-09
 | `de` | 德语 | 接受社区翻译 |
 | `ta` | 泰米尔语 | 接受社区翻译 |
 | `tr` | 土耳其语 | 接受社区翻译 |
-| `pl` | 波兰语 | 接受社区翻译 |
 | `fr` | 法语 | 接受社区翻译 |
 
 请查看 [翻译状态](/zh-cn/web-docs/contribute/translation-status/) 页面，了解每个区域设置的当前状态。您不限于上述语言——您可以将文档翻译成任何您精通的语言。如果您的语言未在列表中，请按照下方的“添加新语言”部分操作，并联系团队以便我们添加该区域设置。
@@ -69,11 +68,11 @@ src/content/docs/
 │   │   ├── verified.mdx          # 英文指南
 │   │   └── ...
 │   └── ...
-└── pl/                           # 波兰语区域设置文件夹
-    ├── index.mdx                 # 波兰语主页
+└── de/                           # 德语区域设置文件夹
+    ├── index.mdx                 # 德语主页
     └── web-docs/
         ├── vtc-programs/
-        │   ├── verified.mdx      # 波兰语翻译
+        │   ├── verified.mdx      # 德语翻译
         │   └── ...
         └── ...
 ```
@@ -85,7 +84,7 @@ src/content/docs/
 - 德语：`https://docs.trucklinemp.com/de/web-docs/vtc-programs/verified/`
 - 泰米尔语：`https://docs.trucklinemp.com/ta/web-docs/vtc-programs/verified/`
 - 土耳其语：`https://docs.trucklinemp.com/tr/web-docs/vtc-programs/verified/`
-- 波兰语：`https://docs.trucklinemp.com/pl/web-docs/vtc-programs/verified/`
+- 德语：`https://docs.trucklinemp.com/de/web-docs/vtc-programs/verified/`
 - 法语：`https://docs.trucklinemp.com/fr/web-docs/vtc-programs/verified/`
 
 右上角的语言选择器可让用户切换可用语言。
@@ -111,7 +110,7 @@ export const sidebarTopics = [
   {
     label: {
       en: 'Web Docs',
-      pl: 'Dokumentacja Web',
+      de: 'Webdokumentation',
     },
     link: 'web-docs/vtc/creating',
     items: [
@@ -122,7 +121,7 @@ export const sidebarTopics = [
             slug: 'web-docs/vtc-programs/verified',
             label: 'Verified VTC Program',
             translations: {
-              pl: 'Zweryfikowany Program VTC',
+              de: 'Verifiziertes VTC-Programm',
             },
           },
         ],
@@ -181,7 +180,7 @@ export const sidebarTopics = [
 ### 第 4 步：创建翻译文件
 
 1. 找到英文源文件（例如 `src/content/docs/web-docs/vtc-programs/verified.mdx`）
-2. 在目标区域设置文件夹中创建对应的文件（例如 `src/content/docs/pl/web-docs/vtc-programs/verified.mdx`）
+2. 在目标区域设置文件夹中创建对应的文件（例如 `src/content/docs/de/web-docs/vtc-programs/verified.mdx`）
 3. 复制 frontmatter 并翻译内容
 
 ### 第 5 步：保留 frontmatter 结构
@@ -195,12 +194,12 @@ description: Truckline 认证 VTC 计划的完整指南——如何申请、要�
 ---
 ```
 
-波兰语示例：
+德语示例：
 
 ```mdx
 ---
-title: Zasady Programu Zweryfikowanych VTC
-description: Pełny przewodnik po Programie Zweryfikowanych VTC Truckline - jak aplikować, wymagania i zasady utrzymania statusu zweryfikowanego.
+title: Regeln des Verifizierten VTC-Programms
+description: Vollständiger Leitfaden zum Verifizierten VTC-Programm von Truckline – Bewerbung, Anforderungen und Regeln zum Erhalt des Status.
 ---
 ```
 
@@ -213,14 +212,14 @@ description: Pełny przewodnik po Programie Zweryfikowanych VTC Truckline - jak 
   slug: 'web-docs/vtc-programs/verified',
   label: 'Verified VTC Program',
   translations: {
-    pl: 'Zweryfikowany Program VTC',
+    de: 'Verifiziertes VTC-Programm',
   },
 },
 ```
 
 ### 第 7 步：预览您的工作
 
-打开拉取请求中的预览部署链接，然后导航到翻译后的页面，例如 `/pl/web-docs/vtc-programs/verified/`。
+打开拉取请求中的预览部署链接，然后导航到翻译后的页面，例如 `/de/web-docs/vtc-programs/verified/`。
 
 检查以下内容：
 - 所有内容均已翻译
@@ -233,7 +232,7 @@ description: Pełny przewodnik po Programie Zweryfikowanych VTC Truckline - jak 
 
 1. 提交更改时，使用清晰的提交信息：
    ```
-   docs(pl): translate verified VTC program guide
+   docs(de): translate verified VTC program guide
    ```
 2. 推送到您的分叉仓库
 3. 向原始仓库的 `main` 分支提交拉取请求
@@ -257,16 +256,16 @@ description: Pełny przewodnik po Programie Zweryfikowanych VTC Truckline - jak 
 
 对 TrucklineMP 的关键术语使用一致的翻译。如有疑问，首次使用时请在括号中保留英文术语：
 
-| 英文 | 波兰语建议 |
+| 英文 | 德语建议 |
 |---------|-------------------|
-| Virtual Trucking Company (VTC) | Wirtualna Firma Transportowa (VTC) |
-| Verified | Zweryfikowany |
-| Partnered | Partnerski |
-| Member | Członek |
-| Role | Rola |
-| Recruitment | Rekrutacja |
+| Virtual Trucking Company (VTC) | Virtuelles Speditionsunternehmen (VTC) |
+| Verified | Verifiziert |
+| Partnered | Partnerschaft |
+| Member | Mitglied |
+| Role | Rolle |
+| Recruitment | Rekrutierung |
 | Profile | Profil |
-| Two-Factor Authentication | Uwierzytelnianie Dwuskładnikowe |
+| Two-Factor Authentication | Zwei-Faktor-Authentifizierung |
 
 ### 代码和 URL
 
@@ -280,7 +279,7 @@ description: Pełny przewodnik po Programie Zweryfikowanych VTC Truckline - jak 
 
 ### 链接
 - 内部链接应指向可用的翻译版本
-- 示例：`/web-docs/vtc-programs/verified/` → `/pl/web-docs/vtc-programs/verified/`
+- 示例：`/web-docs/vtc-programs/verified/` → `/de/web-docs/vtc-programs/verified/`
 - 外部链接应保持原样
 
 ### 图片
@@ -345,7 +344,7 @@ description: Pełny przewodnik po Programie Zweryfikowanych VTC Truckline - jak 
 ```js
 export const translationLocales = {
   ru: { label: 'Русский', lang: 'ru', englishName: 'Russian' },
-  pl: { label: 'Polski', lang: 'pl', englishName: 'Polish' },
+  de: { label: 'Deutsch', lang: 'de', englishName: 'German' },
   // ...
   pt: { label: 'Português', lang: 'pt', englishName: 'Portuguese' },
 };
@@ -358,15 +357,15 @@ export const translationLocales = {
 ## 常见错误
 
 ### 错误翻译 URL
-错误：`/pl/przewodniki/zweryfikowany-program-vtc/`  
-正确：`/pl/web-docs/vtc-programs/verified/`
+错误：`/de/leitfaden/verifiziertes-vtc-programm/`  
+正确：`/de/web-docs/vtc-programs/verified/`
 
 ### 遗漏 frontmatter
 错误：缺少 `title` 或 `description`  
 正确：为目标语言提供完整的 frontmatter
 
 ### 术语不一致
-错误：一处使用 "weryfikacja"，另一处使用 "zweryfikowanie"  
+错误：一处使用 "Verifizierung"，另一处使用 "Verifikation"  
 正确：全文使用一致的术语
 
 ### 破坏 Markdown 格式
